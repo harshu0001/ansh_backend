@@ -1,0 +1,13 @@
+rules_version = '2';service cloud.firestore {match /databases/{database}/documents {// App-specific rules// Match the entire artifacts collectionmatch /artifacts/{appId} {// Define a custom function to check if the user is authenticatedfunction isAuthenticated() {return request.auth != null;}  // Match all sub-collections under a specific user's folder
+  // This pattern ensures that a user can only read/write their own data
+  match /users/{userId}/{collectionName}/{documentId} {
+    allow read, write: if isAuthenticated() && request.auth.uid == userId;
+  }
+
+  // Add other rules here for public data if needed
+  match /public/data/{collectionName}/{documentId} {
+    allow read;
+    allow write: if isAuthenticated();
+  }
+}
+}}
